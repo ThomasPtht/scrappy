@@ -10,10 +10,49 @@ datasource db {
   provider = "postgresql"
 }
 
-model ScrapedPage {
-  id        Int      @id @default(autoincrement())
-  url       String   @unique
-  title     String?
-  content   String?
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
   createdAt DateTime @default(now())
+  recipes   Recipe[]
+}
+
+enum Effort {
+  LAZY
+  BALANCED
+  CHEF
+}
+
+model Recipe {
+  id          String             @id @default(uuid())
+  userId      String?
+  user        User?              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  emoji       String
+  timeMinutes Int
+  difficulty  String
+  effort      Effort
+  maxTime     Int
+  diets       String[] // Vegetarian, Vegan, Gluten-Free, Dairy-Free
+  tip         String
+  createdAt   DateTime           @default(now())
+  ingredients RecipeIngredient[]
+  steps       RecipeStep[]
+}
+
+model RecipeIngredient {
+  id       String  @id @default(uuid())
+  recipeId String
+  recipe   Recipe  @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  name     String
+  fromUser Boolean @default(false) // true = ingrédient saisi par l'utilisateur
+  position Int
+}
+
+model RecipeStep {
+  id       String @id @default(uuid())
+  recipeId String
+  recipe   Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  position Int
+  text     String
 }
